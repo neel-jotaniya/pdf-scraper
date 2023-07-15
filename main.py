@@ -56,11 +56,11 @@ def get_link(url: str):
     driver = set_driver(show_browser=True)
     driver.get(url)
     pdf_url = driver.current_url
-    print(pdf_url)
+    # print(pdf_url)
     if pdf_url == url:
         iframe = driver.find_element(By.TAG_NAME, "iframe")
         pdf_url = iframe.get_attribute("src")
-        print(pdf_url)
+        # print(pdf_url)
     driver.quit()
     return pdf_url
 
@@ -84,7 +84,10 @@ df = pd.read_excel('OutputReport-06-07-231413.xlsx')#---------------------------
 urls = list(df.loc[:, 'URL'])
 file_names = []
 
-for url in urls[40:70]:
+for url in urls[90:92]:
+    if 'bit.ly/' in url:
+        file_names.append("NAN")
+        continue
     try:
         if is_pdf_link(url):
             download_pdf(url)
@@ -96,17 +99,12 @@ for url in urls[40:70]:
         except:
             file_names.append("NAN")
 print(file_names)
-# df['filename'] = file_names
-# df.to_excel('Copy of Sample_URLs.xlsx', index=False)
-# url = 'https://www.summerenergy.com/PDF/UBEFL3MPTCSUMRES4ALLAEPC062623.pdf'
-# print(is_pdf_link(url))
-# try:
-#     if is_pdf_link(url):
-#         download_pdf(url)
-#     else:
-#         download_pdf(get_link(url))
-# except:
-#     try:
-#         download_webpage(url)
-#     except:
-#         file_names.append("NAN")
+
+try:
+    df['filename'] = file_names
+    df.to_excel('Copy of Sample_URLs.xlsx', index=False)
+    print("filename add to excel file successfully")
+except:
+    print("pdfs scrape successfully but can not able to add in given excel file so it store in filename.xlsx file")
+    filenames_df = pd.DataFrame(file_names, columns=['filenames'])
+    filenames_df.to_excel('filenames.xlsx')
