@@ -10,6 +10,8 @@ import pandas as pd
 from datetime import datetime
 import time
 import pdfkit
+import os
+
 
 def set_driver(show_browser=False):
     profile = {"plugins.plugins_list": [{"enabled": False,"name": "Chrome PDF Viewer"}],
@@ -39,8 +41,8 @@ def is_pdf_link(url):
     response = requests.get(url, stream=True)
     time.sleep(5)
     if response.status_code == 200:
-        time.sleep(5)
         content_type = response.headers.get('content-type')
+
         if 'pdf' in content_type.lower():
             try:
                 magic_number = response.raw.read(4)
@@ -68,25 +70,28 @@ def download_pdf(url):
     response = requests.get(url)
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     filename = f"{timestamp}.pdf"
-    with open(filename, "wb") as f:
+    file_path = os.path.join('./PDFS', filename)
+    with open(file_path, "wb") as f:
         f.write(response.content)
-    file_names.append(filename)
-    print(filename, "for", url)
+    file_names[url] = filename
+    print(file_names[url], "for", url)
 
 def download_webpage(url):
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     filename = f"{timestamp}.pdf"
-    pdfkit.from_url(url, filename)
-    print(filename, "for", url)
-    file_names.append(filename)
+    file_path = os.path.join('./PDFS', filename)
+    pdfkit.from_url(url, file_path)
+    file_names[url] = filename
+    print(file_names[url], "for", url)
 
-df = pd.read_excel('OutputReport-06-07-231413.xlsx')#----------------------------excel file---------------------
-urls = list(df.loc[:, 'URL'])
-file_names = []
+df = pd.read_excel('06062023.xlsx')#----------------------------excel file---------------------
+urls = list(df.loc[:, 'FactsURL'])
+file_names = dict()
 
-for url in urls[90:92]:
+for url in urls:
     if 'bit.ly/' in url:
-        file_names.append("NAN")
+        file_names[url] = "NAN"
+        print(file_names[url], "for", url)
         continue
     try:
         if is_pdf_link(url):
@@ -97,14 +102,16 @@ for url in urls[90:92]:
         try:
             download_webpage(url)
         except:
-            file_names.append("NAN")
+            file_names[url] = "NAN"
+            print(file_names[url], "for", url)
 print(file_names)
+print(len(file_names))
 
 try:
-    df['filename'] = file_names
-    df.to_excel('Copy of Sample_URLs.xlsx', index=False)
+    df['filename'] = list(file_names.values())
+    df.to_excel('06062023.xlsx', index=False)
     print("filename add to excel file successfully")
 except:
     print("pdfs scrape successfully but can not able to add in given excel file so it store in filename.xlsx file")
-    filenames_df = pd.DataFrame(file_names, columns=['filenames'])
+    filenames_df = pd.DataFrame(list(file_names.items()), columns=['urls', 'filenames'])
     filenames_df.to_excel('filenames.xlsx')
