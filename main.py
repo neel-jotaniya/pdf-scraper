@@ -14,7 +14,7 @@ from pdf_scrape import download_special_pdf
 
 def set_driver(show_browser=False):
     profile = {"plugins.plugins_list": [{"enabled": False,"name": "Chrome PDF Viewer"}],
-               "download.default_directory": "C:/Users/91884/OneDrive/Desktop/pdf_scraping", #change this path
+               "download.default_directory": "C:/Users/91884/OneDrive/Desktop/pdf_scraping",
                "download.extensions_to_open": ""}
     options = Options()
     if not show_browser:
@@ -30,6 +30,11 @@ def set_driver(show_browser=False):
     except WebDriverException as e:
         return None
 
+# def is_pdf_link(url):
+#     response = requests.head(url)
+#     content_type = response.headers.get('content-type')
+#     print(content_type)
+#     return '/pdf' in content_type
 
 def is_pdf_link(url):
     response = requests.get(url, stream=True)
@@ -109,4 +114,13 @@ for url in urls:
                 print(file_names[url], "for", url)
 print(file_names)
 print(len(file_names))
+
+try:
+    df['filename'] = list(file_names.values())
+    df.to_excel('06062023.xlsx', index=False)
+    print("filename add to excel file successfully")
+except:
+    print("pdfs scrape successfully but can not able to add in given excel file so it store in filename.xlsx file")
+    filenames_df = pd.DataFrame(list(file_names.items()), columns=['urls', 'filenames'])
+    filenames_df.to_excel('filenames.xlsx')
 
