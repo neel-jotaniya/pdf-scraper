@@ -14,7 +14,7 @@ from pdf_scrape import download_special_pdf
 
 def set_driver(show_browser=False):
     profile = {"plugins.plugins_list": [{"enabled": False,"name": "Chrome PDF Viewer"}],
-               "download.default_directory": "C:/Users/91884/OneDrive/Desktop/pdf_scraping",
+               "download.default_directory": "C:/Users/91884/OneDrive/Desktop/pdf_scraping", #change this path
                "download.extensions_to_open": ""}
     options = Options()
     if not show_browser:
@@ -29,12 +29,6 @@ def set_driver(show_browser=False):
         return chrome_driver
     except WebDriverException as e:
         return None
-
-# def is_pdf_link(url):
-#     response = requests.head(url)
-#     content_type = response.headers.get('content-type')
-#     print(content_type)
-#     return '/pdf' in content_type
 
 def is_pdf_link(url):
     response = requests.get(url, stream=True)
